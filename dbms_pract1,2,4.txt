@@ -1,0 +1,212 @@
+PRACT NO 1(Intro to DB creation)
+1. Create Student Table 
+CREATE TABLE Student ( 
+    StudentID INT PRIMARY KEY, 
+    Name VARCHAR(50), 
+    Email VARCHAR(50), 
+    Age INT, 
+    Address VARCHAR(100) 
+); 
+  
+2. Create Instructor Table 
+CREATE TABLE Instructor ( 
+    InstructorID INT PRIMARY KEY, 
+    Name VARCHAR(50), 
+    Email VARCHAR(50), 
+    Department VARCHAR(50) 
+); 
+  
+3. Create Course Table 
+CREATE TABLE Course ( 
+    CourseID INT PRIMARY KEY, 
+    CourseName VARCHAR(50), 
+    Credits INT, 
+    InstructorID INT, 
+    FOREIGN KEY (InstructorID) REFERENCES Instructor(InstructorID) 
+); 
+  
+4. Create Enrollment Table 
+CREATE TABLE Enrollment ( 
+    EnrollmentID INT PRIMARY KEY, 
+    StudentID INT, 
+    CourseID INT, 
+    EnrollmentDate DATE, 
+    FOREIGN KEY (StudentID) REFERENCES Student(StudentID), 
+    FOREIGN KEY (CourseID) REFERENCES Course(CourseID) 
+); 
+  
+Insert Sample Data Student Table 
+INSERT INTO Student VALUES 
+(1, 'Rahul Sharma', 'rahul@gmail.com', 20, 'Delhi'), 
+(2, 'Anita Verma', 'anita@gmail.com', 21, 'Mumbai'); 
+  
+Instructor Table 
+INSERT INTO Instructor VALUES 
+(101, 'Dr. Mehta', 'mehta@gmail.com', 'Computer Science'); 
+  
+Course Table 
+INSERT INTO Course VALUES 
+(201, 'Database Systems', 4, 101), 
+(202, 'Operating Systems', 3, 101); 
+  
+Enrollment Table 
+INSERT INTO Enrollment VALUES 
+(301, 1, 201, '2024-01-10'), 
+(302, 2, 202, '2024-01-12'); 
+
+1) 
+SELECT * FROM Student;
+
+2. Display Courses with Instructor Name 
+SELECT Course.CourseName, Instructor.Name 
+FROM Course 
+JOIN Instructor 
+ON Course.InstructorID = Instructor.InstructorID; 
+
+3. Display Student Enrollments 
+SELECT Student.Name, Course.CourseName 
+FROM Enrollment 
+JOIN Student ON Enrollment.StudentID = Student.StudentID JOIN Course ON Enrollment.CourseID = Course.CourseID;
+
+Pract no 2 (Filters and sorting)
+TABLE CREATION 
+CREATE TABLE Students (student_id INT PRIMARY KEY, 
+    student_name VARCHAR(50),     age INT 
+); 
+ 
+CREATE TABLE Instructors (instructor_id INT PRIMARY KEY, 
+    instructor_name VARCHAR(50) 
+); 
+ 
+CREATE TABLE Courses (course_id INT PRIMARY KEY, 
+    course_name VARCHAR(50),     credits INT,instructor_id INT, 
+    FOREIGN KEY (instructor_id) REFERENCES Instructors(instructor_id) 
+); 
+ 
+CREATE TABLE Enrollments ( 
+    enrollment_id INT PRIMARY KEY, student_id INT, course_id INT, 
+    FOREIGN KEY (student_id) REFERENCES Students(student_id), 
+    FOREIGN KEY (course_id) REFERENCES Courses(course_id) 
+); 
+  
+INSERT VALUES 
+INSERT INTO Students VALUES 
+(1, 'Alice', 22), 
+(2, 'Bob', 19), 
+(3, 'Charlie', 24), 
+(4, 'Diana', 21); 
+ 
+INSERT INTO Instructors VALUES 
+(1, 'Dr. Smith'), 
+(2, 'Prof. Johnson'); 
+ 
+INSERT INTO Courses VALUES 
+(101, 'Database Systems', 4, 1), 
+(102, 'Operating Systems', 3, 2), 
+(103, 'Computer Networks', 4, 1); 
+ 
+INSERT INTO Enrollments VALUES 
+(1, 1, 101), 
+(2, 2, 101), 
+(3, 3, 102), 
+(4, 4, 103), 
+(5, 1, 103); 
+  
+TASKS & QUERIES WITH OUTPUT 
+  
+1.Filtering Data using WHERE a) Find students above age 21 
+SELECT * FROM Students WHERE age > 21; 
+
+b) Find courses taught by Dr. Smith 
+SELECT course_name 
+FROM Courses 
+WHERE instructor_id = ( 
+    SELECT instructor_id 
+    FROM Instructors 
+    WHERE instructor_name = 'Dr. Smith' ); 
+
+2.Sorting Data using ORDER BY 
+a) Students sorted alphabetically 
+SELECT * FROM Students ORDER BY student_name ASC; 
+
+b) Courses sorted by credits (descending) 
+SELECT course_name, credits 
+FROM Courses ORDER BY credits DESC; 
+
+3. Aggregation using GROUP BY a) Student count per course 
+SELECT course_id, COUNT(student_id) AS student_count 
+FROM Enrollments GROUP BY course_id; 
+b) Average age of students 
+SELECT AVG(age) AS average_age FROM Students;
+
+4. Nested Subquery Find students enrolled in courses with more than 3 credits 
+SELECT student_name 
+FROM Students 
+WHERE student_id IN ( 
+    SELECT student_id 
+    FROM Enrollments 
+    WHERE course_id IN ( 
+        SELECT course_id 
+        FROM Courses 
+        WHERE credits > 3 
+    ) ); 
+
+Pract no 4 (views and indexing)
+1️ Create Tables 
+CREATE TABLE STUDENTS ( 
+    student_id INT PRIMARY KEY, name VARCHAR(50), 
+    age INT, 
+    course_id INT 
+); 
+ 
+CREATE TABLE COURSES ( 
+    course_id INT PRIMARY KEY, course_name VARCHAR(50), 
+    duration VARCHAR(20) 
+); 
+ 
+-- Insert sample data 
+INSERT INTO COURSES VALUES (101, 'Mathematics', '6 months'); 
+INSERT INTO COURSES VALUES (102, 'Physics', '6 months'); 
+INSERT INTO COURSES VALUES (103, 'Computer Science', '12 months'); 
+ 
+INSERT INTO STUDENTS VALUES (1, 'Rahul', 20, 101); 
+INSERT INTO STUDENTS VALUES (2, 'Sneha', 22, 103); 
+INSERT INTO STUDENTS VALUES (3, 'Amit', 21, 102); 
+  
+2️ Create Views 
+🔹 View for Student Details with Course Name 
+CREATE VIEW student_course_view AS 
+SELECT s.student_id, s.name, s.age, c.course_name, c.duration 
+FROM STUDENTS s 
+JOIN COURSES c 
+ON s.course_id = c.course_id; 
+🔹 Query the View 
+SELECT * FROM student_course_view;
+
+3️ Update Using Views (Updatable View) 
+UPDATE student_course_view 
+SET age = 21 
+WHERE student_id = 1; 
+Check Update 
+SELECT * FROM STUDENTS WHERE student_id = 1; 
+
+4️ Delete Using Views 
+DELETE FROM student_course_view 
+WHERE student_id = 3; 
+Check Deletion 
+SELECT * FROM STUDENTS; 
+  
+5️ Create Indexes 
+🔹 Index on name in STUDENTS Table 
+CREATE INDEX idx_student_name ON STUDENTS(name); 
+🔹 Index on course_name in COURSES Table 
+CREATE INDEX idx_course_name ON COURSES(course_name); 
+  
+6️ Measure Query Performance 
+-- Before Index 
+EXPLAIN SELECT * FROM STUDENTS WHERE name='Sneha'; 
+ 
+-- After Index 
+EXPLAIN SELECT * FROM STUDENTS WHERE name='Sneha'; 
+
+Pract no 5 (PL SQl)
